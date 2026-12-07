@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚛️ Everyday Physics</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Reading Progress Bar -->
+    <div class="reading-progress" id="readingProgress"></div>
+
+    <!-- Ambient Space Backgrounds -->
+    <div class="bg-aurora" aria-hidden="true">
+        <div class="aurora-orb orb-1"></div>
+        <div class="aurora-orb orb-2"></div>
+        <div class="aurora-orb orb-3"></div>
+    </div>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Header -->
+    <header>
+        <div class="header-inner">
+            <div class="header-left">
+                <a href="#" class="brand" aria-label="Everyday Physics Home">
+                    <div class="brand-emblem">
+                        <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                            <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                                <ellipse cx="32" cy="32" rx="23" ry="9"/>
+                                <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(60 32 32)"/>
+                                <ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(120 32 32)"/>
+                            </g>
+                            <circle cx="32" cy="32" r="6" fill="#ffb938"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1 class="logo">Everyday Physics</h1>
+                    </div>
+                </a>
+                <span class="date-pill">
+                    <span class="date-dot"></span>
+                    <span class="date" id="currentDate"></span>
+                </span>
+            </div>
+
+            <div class="header-right">
+                <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle Light/Dark Theme" title="Switch Theme">
+                    <span class="theme-icon-dark">🌙</span>
+                    <span class="theme-icon-light">☀️</span>
+                </button>
+
+                <div class="language-selector">
+                    <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+                        <span class="lang-icon">🌐</span>
+                        <span class="lang-text" id="currentLang">English</span>
+                        <span class="lang-arrow">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </button>
+                    <div class="lang-dropdown" id="langDropdown" role="menu">
+                        <div class="lang-option active" data-lang="en"><span class="flag">🇬🇧</span><span>English</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="hu"><span class="flag">🇭🇺</span><span>Magyar</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="de"><span class="flag">🇩🇪</span><span>Deutsch</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="fr"><span class="flag">🇫🇷</span><span>Français</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="es"><span class="flag">🇪🇸</span><span>Español</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="it"><span class="flag">🇮🇹</span><span>Italiano</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="ro"><span class="flag">🇷🇴</span><span>Română</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="pl"><span class="flag">🇵🇱</span><span>Polski</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="ja"><span class="flag">🇯🇵</span><span>日本語</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="zh"><span class="flag">🇨🇳</span><span>中文</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="ko"><span class="flag">🇰🇷</span><span>한국어</span><span class="lang-check">✓</span></div>
+                        <div class="lang-option" data-lang="pt"><span class="flag">🇧🇷</span><span>Português</span><span class="lang-check">✓</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-content">
+            <div class="atom-loader">
+                <div class="orbit-glow"></div>
+                <div class="nucleus"></div>
+                <div class="electron electron-1"></div>
+                <div class="electron electron-2"></div>
+                <div class="electron electron-3"></div>
+            </div>
+            <p class="loading-text" id="loadingText">Loading today's physics dispatch...</p>
+        </div>
+    </div>
+
+    <!-- Translation Loading -->
+    <div class="translate-overlay" id="translateOverlay">
+        <div class="loader-content glass-loader-box">
+            <div class="translate-spinner"></div>
+            <p class="loading-text" id="translateText">Translating content...</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Telemetry / Edition Strip -->
+        <div class="hero-strip">
+            <div class="hero-badge-group">
+                <span class="live-badge">
+                    <span class="pulse-dot"></span>
+                    <span data-i18n="hero_edition">Daily Science Edition</span>
+                </span>
+                <span class="meta-chip" id="readingTimeBadge">⏱️ 3 min read</span>
+            </div>
+            <div class="hero-tagline" data-i18n="hero_tagline">Explore the universe one principle at a time</div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="lesson" id="tabLesson" role="tab" aria-selected="true">
+                <span class="tab-icon">📖</span>
+                <span class="tab-text" data-i18n="tab_lesson">Daily Lesson</span>
+            </button>
+            <button class="tab-btn" data-tab="project" id="tabProject" role="tab" aria-selected="false">
+                <span class="tab-icon">🔧</span>
+                <span class="tab-text" data-i18n="tab_project">Daily Project</span>
+            </button>
+            <button class="tab-btn" data-tab="nasa" id="tabNasa" role="tab" aria-selected="false">
+                <span class="tab-icon">🚀</span>
+                <span class="tab-text" data-i18n="tab_nasa">NASA News</span>
+            </button>
+        </nav>
+
+        <!-- Lesson Tab Content -->
+        <section class="tab-content active" id="lessonContent" role="tabpanel">
+            <article class="glass-card lesson-card">
+                <div class="card-glow-line"></div>
+                <div class="lesson-header">
+                    <div class="icon-emblem lesson-emblem">
+                        <span class="lesson-icon" id="lessonIcon">⚡</span>
+                    </div>
+                    <div class="lesson-meta">
+                        <div class="meta-top-row">
+                            <span class="lesson-category" id="lessonCategory"></span>
+                            <span class="lesson-number" id="lessonNumber"></span>
+                        </div>
+                        <h2 class="lesson-title" id="lessonTitle"></h2>
+                    </div>
+                </div>
+
+                <div class="lesson-body" id="lessonBody"></div>
+
+                <div class="lesson-footer-cta">
+                    <button class="cta-btn" id="jumpToProjectBtn">
+                        <span class="cta-icon">🧪</span>
+                        <span data-i18n="jump_project">Try Today's Home Experiment</span>
+                        <span class="cta-arrow">→</span>
+                    </button>
+                </div>
+            </article>
+
+            <!-- Fun Fact Section -->
+            <aside class="glass-card funfact-card">
+                <div class="funfact-glow"></div>
+                <div class="funfact-header">
+                    <div class="funfact-icon-box">🤯</div>
+                    <div>
+                        <span class="funfact-kicker" data-i18n="funfact_kicker">COSMIC CURIOSITY</span>
+                        <h3 class="funfact-title" data-i18n="funfact_title">Did You Know?</h3>
+                    </div>
+                </div>
+                <p class="funfact-text" id="funfactText"></p>
+            </aside>
+        </section>
+
+        <!-- Project Tab Content -->
+        <section class="tab-content" id="projectContent" role="tabpanel">
+            <article class="glass-card project-card">
+                <div class="card-glow-line project-glow-line"></div>
+                <div class="project-header">
+                    <div class="icon-emblem project-emblem">
+                        <span class="project-icon" id="projectIcon">🧪</span>
+                    </div>
+                    <div class="project-meta">
+                        <div class="meta-top-row">
+                            <span class="project-difficulty" id="projectDifficulty"></span>
+                            <span class="lab-badge" data-i18n="lab_badge">🏠 Home Lab</span>
+                        </div>
+                        <h2 class="project-title" id="projectTitle"></h2>
+                    </div>
+                </div>
+
+                <div class="project-body">
+                    <div class="project-section">
+                        <div class="section-header-row">
+                            <h3 class="section-title" data-i18n="materials_title">🛒 Required Materials</h3>
+                            <span class="section-hint" data-i18n="materials_hint">Click to check off</span>
+                        </div>
+                        <ul class="materials-list" id="projectMaterials"></ul>
+                    </div>
+
+                    <div class="project-section">
+                        <div class="section-header-row">
+                            <h3 class="section-title" data-i18n="steps_title">📋 Experiment Steps</h3>
+                            <span class="progress-counter" id="projectProgressText">0 / 0</span>
+                        </div>
+                        <div class="lab-progress-track">
+                            <div class="lab-progress-fill" id="projectProgressFill"></div>
+                        </div>
+                        <ol class="steps-list" id="projectSteps"></ol>
+                    </div>
+
+                    <div class="project-section">
+                        <h3 class="section-title" data-i18n="explanation_title">🧠 Why It Works</h3>
+                        <div class="explanation-box">
+                            <p class="project-explanation" id="projectExplanation"></p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- NASA News Tab Content -->
+        <section class="tab-content" id="nasaContent" role="tabpanel">
+            <div class="glass-card nasa-header-card">
+                <div class="nasa-header-flex">
+                    <div class="nasa-logo-row">
+                        <div class="icon-emblem nasa-emblem">
+                            <span class="nasa-logo-icon">🚀</span>
+                        </div>
+                        <div>
+                            <div class="nasa-live-row">
+                                <span class="nasa-live-pill"><span class="pulse-dot"></span> LIVE FEED</span>
+                                <span class="nasa-count-badge" id="nasaCountBadge"></span>
+                            </div>
+                            <h2 class="nasa-section-title" data-i18n="nasa_title">NASA Latest News</h2>
+                            <p class="nasa-section-sub" data-i18n="nasa_sub">Real-time updates from official NASA sources</p>
+                        </div>
+                    </div>
+                    <button class="refresh-btn" id="refreshNasaBtn" title="Refresh NASA News">
+                        <span class="refresh-icon">↻</span>
+                        <span data-i18n="nasa_refresh">Refresh</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="nasa-loading" id="nasaLoading">
+                <div class="nasa-skeleton-grid">
+                    <div class="skeleton-card skeleton-featured"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+                <p class="nasa-loading-label" data-i18n="nasa_loading">Fetching live dispatches from NASA...</p>
+            </div>
+
+            <div class="nasa-news-list" id="nasaNewsList">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Scroll to top button -->
+    <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">↑</button>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-inner">
+            <p class="footer-main" data-i18n="footer_text">⚛️ Everyday Physics — Learn something new about physics every day!</p>
+            <p class="footer-sub" data-i18n="footer_powered">Powered by Google Gemini AI & NASA</p>
+        </div>
+    </footer>
+
+    <!-- Error Toast -->
+    <div class="toast" id="errorToast" role="alert">
+        <span class="toast-icon">⚠️</span>
+        <span class="toast-text" id="toastText"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
